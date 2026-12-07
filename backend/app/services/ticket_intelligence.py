@@ -4,10 +4,9 @@ from pathlib import Path
 import joblib
 
 
-# Locate the trained models
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
-
-MODEL_DIR = PROJECT_ROOT / "backend" / "app" / "models"
+# Locate trained models relative to this Python file.
+# This works both locally and inside the Docker container.
+MODEL_DIR = Path(__file__).resolve().parents[1] / "models"
 
 
 class TicketIntelligenceEngine:
@@ -61,11 +60,9 @@ class TicketIntelligenceEngine:
         # Return combined intelligence
         return {
             "customer_message": message,
-
             "category": category,
             "sentiment": sentiment,
             "priority": priority,
-
             "confidence": {
                 "category": round(float(category_confidence), 4),
                 "sentiment": round(float(sentiment_confidence), 4),
@@ -76,16 +73,13 @@ class TicketIntelligenceEngine:
 
 if __name__ == "__main__":
 
-    # Initialize the engine
     engine = TicketIntelligenceEngine()
 
-    # Test customer message
     message = (
         "My payment was deducted but my order "
         "is not confirmed. Please help me."
     )
 
-    # Analyze the ticket
     result = engine.analyze_ticket(message)
 
     print("\n========== RESOLVEIQ TICKET ANALYSIS ==========\n")
