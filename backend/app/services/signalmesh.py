@@ -2,7 +2,7 @@
 import re
 from collections import Counter
 
-from app.services.embedding_model import get_embedding_model
+from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
 
@@ -18,11 +18,8 @@ class SignalMeshDetector:
         self.time_window_minutes = time_window_minutes
         self.minimum_tickets = minimum_tickets
 
-        print("Loading SignalMesh semantic AI model...")
 
-        self.embedding_model = get_embedding_model()
 
-        print("SignalMesh semantic AI model loaded!")
 
         self.stop_words = {
             "the", "is", "was", "were", "a", "an", "and",
@@ -538,15 +535,20 @@ class SignalMeshDetector:
                 for ticket in tickets
             ]
 
-            embeddings = self.embedding_model.encode(
-                messages,
-                convert_to_numpy=True,
-                normalize_embeddings=True
+            vectorizer = TfidfVectorizer(
+                stop_words="english",
+                ngram_range=(1, 2),
+                max_features=10000
             )
 
-            similarity_matrix = cosine_similarity(
-                embeddings
-            )
+            try:
+                embeddings = vectorizer.fit_transform(messages)
+                similarity_matrix = cosine_similarity(embeddings)
+            except ValueError:
+                similarity_matrix = [
+                    [0.0 for _ in messages]
+                    for _ in messages
+                ]
 
             for i in range(len(tickets)):
 

@@ -1,115 +1,109 @@
-
 from pathlib import Path
 
-import chromadb
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
 
-from app.services.embedding_model import get_embedding_model
 
-
-# Project paths
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 KNOWLEDGE_BASE_DIR = BACKEND_DIR / "knowledge_base"
-VECTOR_STORE_DIR = BACKEND_DIR / "vector_store"
 
 
 class RAGKnowledgeEngine:
-    """
-    ResolveIQ RAG Knowledge Engine.
-
-    Uses a shared Sentence Transformer model for document
-    embeddings and semantic knowledge retrieval.
-    """
+    """Lightweight RAG engine using TF-IDF and cosine similarity."""
 
     def __init__(self):
-        print("Loading RAG Knowledge Engine...")
+        print("Loading lightweight RAG Knowledge Engine...")
 
-        # Reuse the shared embedding model.
-        self.embedding_model = get_embedding_model()
+        self.documents = []
+        self.vectorizer = None
+        self.document_matrix = None
 
-        # Initialize persistent ChromaDB storage.
-        self.client = chromadb.PersistentClient(
-            path=str(VECTOR_STORE_DIR)
-        )
+        KNOWLEDGE_BASE_DIR.mkdir(parents=True, exist_ok=True)
 
-        self.collection = self.client.get_or_create_collection(
-            name="resolveiq_knowledge",
-            metadata={"hnsw:space": "cosine"}
-        )
+        for file_path in KNOWLEDGE_BASE_DIR.rglob("*"):
+            if file_path.is_file() and file_path.suffix.lower() in {".txt", ".pdf"}:
+                try:
+                    self.ingest_document(file_path)
+                except Exception as error:
+                    print(f"Could not load {file_path.name}: {error}")
 
-        print("RAG Knowledge Engine loaded!")
+        print(f"RAG Knowledge Engine loaded! {len(self.documents)} chunks available.")
 
     def split_into_chunks(self, text, chunk_size=500, overlap=80):
-        """Split document text into overlapping chunks."""
-
         words = text.split()
         chunks = []
         start = 0
 
         while start < len(words):
-            end = start + chunk_size
-            chunk = " ".join(words[start:end])
-
+            chunk = " ".join(words[start:start + chunk_size])
             if chunk.strip():
                 chunks.append(chunk)
-
-            start += chunk_size - overlap
+            start += max(1, chunk_size - overlap)
 
         return chunks
 
-    def ingest_document(self, file_path):
-        """Read a TXT or PDF document and store its chunks."""
-
+    def read_document(self, file_path):
         file_path = Path(file_path)
-
-        if not file_path.exists():
-            raise FileNotFoundError(
-                f"Document not found: {file_path}"
-            )
 
         if file_path.suffix.lower() == ".pdf":
             from pypdf import PdfReader
-
             reader = PdfReader(str(file_path))
-
-            text = "\n".join(
-                page.extract_text() or ""
-                for page in reader.pages
+            return "\n".join(
+                page.extract_text() or "" for page in reader.pages
             )
 
-        elif file_path.suffix.lower() == ".txt":
-            text = file_path.read_text(encoding="utf-8-sig")
+        if file_path.suffix.lower() == ".txt":
+            return file_path.read_text(encoding="utf-8-sig")
 
-        else:
-            raise ValueError(
-                "Only PDF and TXT documents are supported."
-            )
+        raise ValueError("Only PDF and TXT documents are supported.")
 
+    def rebuild_index(self):
+        if not self.documents:
+            self.vectorizer = None
+            self.document_matrix = None
+            return
+
+        self.vectorizer = TfidfVectorizer(
+            lowercase=True,
+            stop_words="english",
+            ngram_range=(1, 2),
+            max_features=10000,
+            sublinear_tf=True
+        )
+
+        contents = [item["content"] for item in self.documents]
+
+        try:
+            self.document_matrix = self.vectorizer.fit_transform(contents)
+        except ValueError:
+            self.vectorizer = None
+            self.document_matrix = None
+
+    def ingest_document(self, file_path):
+        file_path = Path(file_path)
+
+        if not file_path.exists():
+            raise FileNotFoundError(f"Document not found: {file_path}")
+
+        text = self.read_document(file_path)
         chunks = self.split_into_chunks(text)
 
         if not chunks:
-            raise ValueError(
-                "No readable text found in document."
-            )
+            raise ValueError("No readable text found in document.")
 
-        embeddings = self.embedding_model.encode(
-            chunks,
-            convert_to_numpy=True
-        ).tolist()
-
-        document_ids = [
-            f"{file_path.stem}_{index}"
-            for index in range(len(chunks))
+        self.documents = [
+            item for item in self.documents
+            if item["source"] != file_path.name
         ]
 
-        self.collection.upsert(
-            ids=document_ids,
-            documents=chunks,
-            embeddings=embeddings,
-            metadatas=[
-                {"source": file_path.name}
-                for _ in chunks
-            ]
-        )
+        for index, chunk in enumerate(chunks):
+            self.documents.append({
+                "id": f"{file_path.stem}_{index}",
+                "content": chunk,
+                "source": file_path.name
+            })
+
+        self.rebuild_index()
 
         return {
             "document": file_path.name,
@@ -118,40 +112,37 @@ class RAGKnowledgeEngine:
         }
 
     def search_knowledge(self, query, top_k=3):
-        """Find relevant knowledge chunks using semantic similarity."""
-
-        if self.collection.count() == 0:
+        if not isinstance(query, str) or not query.strip():
             return []
 
-        query_embedding = self.embedding_model.encode(
-            [query],
-            convert_to_numpy=True
-        ).tolist()
+        if self.vectorizer is None or self.document_matrix is None:
+            return []
 
-        results = self.collection.query(
-            query_embeddings=query_embedding,
-            n_results=min(top_k, self.collection.count())
-        )
+        query_vector = self.vectorizer.transform([query])
 
+        if query_vector.nnz == 0:
+            return []
+
+        scores = cosine_similarity(
+            query_vector,
+            self.document_matrix
+        ).flatten()
+
+        ranked_indices = scores.argsort()[::-1][:top_k]
         matches = []
 
-        # Initial relevance threshold
-        max_distance = 0.65
+        for index in ranked_indices:
+            score = float(scores[index])
 
-        if results["documents"] and results["documents"][0]:
+            if score < 0.05:
+                continue
 
-            for index, document in enumerate(results["documents"][0]):
+            item = self.documents[index]
 
-                distance = results["distances"][0][index]
-
-                # Reject irrelevant documents
-                if distance > max_distance:
-                    continue
-
-                matches.append({
-                    "content": document,
-                    "source": results["metadatas"][0][index]["source"],
-                    "distance": distance
-                })
+            matches.append({
+                "content": item["content"],
+                "source": item["source"],
+                "distance": round(1.0 - score, 4)
+            })
 
         return matches
