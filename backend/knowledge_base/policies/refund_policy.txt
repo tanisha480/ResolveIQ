@@ -1,0 +1,11 @@
+﻿# Refund Policy
+
+1. Customers can request a refund within 7 days of receiving their order.
+
+2. Refund requests must include the order ID and reason for the refund.
+
+3. Approved refunds are processed within 5 to 7 business days.
+
+4. Refunds are returned to the original payment method.
+
+5. Customers should contact customer support if the refund has not arrived after 7 business days.

@@ -1,0 +1,34 @@
+﻿ORDER CONFIRMATION AND PAYMENT FAILURE POLICY
+
+1. Payment deducted but order not confirmed
+
+If a customer's payment has been deducted but the order confirmation has not been received, the support team must investigate the payment and order status before advising the customer.
+
+2. What the customer should provide
+
+Ask the customer to provide:
+- Payment transaction ID or reference number
+- Payment amount
+- Date and approximate time of payment
+- Registered email address or phone number
+- Order ID, if one was generated
+
+3. Investigation procedure
+
+- Check whether an order was successfully created.
+- Verify the payment transaction status.
+- Check whether the payment is pending, successful, or failed.
+- If payment was successful but no order exists, escalate the case to the payment or order support team for investigation.
+- Do not ask the customer to make another payment before checking the original transaction.
+
+4. Refund guidance
+
+If the payment was deducted but the order was not created, the support team must verify the transaction and guide the customer through the applicable refund process.
+
+According to the refund policy, customers can request a refund within 7 days of payment. Refund processing typically takes 5–7 business days.
+
+5. Customer communication
+
+Acknowledge the customer's concern, explain that the payment and order status need to be verified, and request the transaction details needed for investigation.
+
+Never claim that an order was confirmed or a refund was initiated unless that action has been verified.

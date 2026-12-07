@@ -1,0 +1,42 @@
+
+ticket_id,customer_message,category,intent,sentiment,priority
+T001,My payment was deducted but my order is not confirmed,payment,payment_failed,negative,high
+T002,I was charged twice for the same order,payment,duplicate_charge,negative,high
+T003,Please refund the amount deducted from my account,payment,refund_request,negative,medium
+T004,My transaction failed but money was deducted,payment,payment_failed,negative,high
+T005,I have not received my refund yet,payment,refund_status,negative,medium
+T006,The payment page keeps showing an error,payment,payment_error,negative,medium
+T007,Where is my order I placed it three days ago,order,order_tracking,negative,medium
+T008,I want to cancel my order,order,order_cancellation,neutral,medium
+T009,My order confirmation has not arrived,order,order_confirmation,negative,medium
+T010,I received the wrong product in my order,order,wrong_item,negative,high
+T011,Can I change the items in my order,order,order_modification,neutral,low
+T012,My order was cancelled without my permission,order,order_cancellation,negative,high
+T013,My package has not been delivered yet,delivery,delivery_delay,negative,high
+T014,The delivery person did not contact me,delivery,delivery_issue,negative,medium
+T015,My package was marked delivered but I did not receive it,delivery,package_not_received,negative,high
+T016,Can you tell me the expected delivery date,delivery,delivery_tracking,neutral,low
+T017,My package arrived damaged,delivery,damaged_package,negative,high
+T018,The delivery address is incorrect,delivery,address_issue,negative,medium
+T019,I cannot log in to my account,account,login_issue,negative,medium
+T020,I forgot my account password,account,password_reset,neutral,low
+T021,My account has been blocked unexpectedly,account,account_blocked,negative,high
+T022,I want to update my registered email address,account,profile_update,neutral,low
+T023,I cannot access my profile,account,account_access,negative,medium
+T024,Someone accessed my account without permission,account,security_issue,negative,critical
+T025,How can I contact customer support,general,general_query,neutral,low
+T026,I need more information about your return policy,general,policy_query,neutral,low
+T027,Thank you for resolving my issue,general,positive_feedback,positive,low
+T028,I am very disappointed with your customer service,general,complaint,negative,high
+T029,Can you explain how this service works,general,general_query,neutral,low
+T030,Your support team was very helpful,general,positive_feedback,positive,low
+T031,My card was charged but the payment status is pending,payment,payment_status,negative,high
+T032,I need an update about my refund,payment,refund_status,neutral,medium
+T033,My order is taking too long to process,order,order_delay,negative,medium
+T034,I received an incomplete order,order,missing_item,negative,high
+T035,The courier keeps delaying my delivery,delivery,delivery_delay,negative,high
+T036,I want to change my delivery address,delivery,address_issue,neutral,medium
+T037,Someone hacked my account and changed my password,account,security_issue,negative,critical
+T038,I noticed unauthorized transactions from my account,payment,unauthorized_transaction,negative,critical
+T039,My account has been compromised and I cannot access it,account,security_issue,negative,critical
+T040,Someone is using my saved card without my permission,payment,unauthorized_transaction,negative,critical
