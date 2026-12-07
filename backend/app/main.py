@@ -1,4 +1,6 @@
 
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -10,7 +12,6 @@ from app.api.approvals import router as approval_router
 from app.database.database import initialize_database
 
 
-# Initialize the ResolveIQ application
 app = FastAPI(
     title="ResolveIQ API",
     description="Agentic AI Customer Operations and Support Intelligence Platform",
@@ -29,17 +30,27 @@ app.include_router(rag_router)
 app.include_router(approval_router)
 
 
-# Allow our future React frontend to communicate with the backend
+# Frontend CORS configuration
+frontend_url = os.getenv("FRONTEND_URL", "").rstrip("/")
+
+allowed_origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+
+if frontend_url:
+    allowed_origins.append(frontend_url)
+
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 
-# Homepage endpoint
 @app.get("/")
 def home():
     return {
@@ -50,7 +61,6 @@ def home():
     }
 
 
-# Backend health check
 @app.get("/health")
 def health_check():
     return {
@@ -59,7 +69,6 @@ def health_check():
     }
 
 
-# Project information
 @app.get("/api/v1/system")
 def system_information():
     return {

@@ -1,8 +1,8 @@
-
+﻿
 import re
 from collections import Counter
 
-from sentence_transformers import SentenceTransformer
+from app.services.embedding_model import get_embedding_model
 from sklearn.metrics.pairwise import cosine_similarity
 
 
@@ -20,9 +20,7 @@ class SignalMeshDetector:
 
         print("Loading SignalMesh semantic AI model...")
 
-        self.embedding_model = SentenceTransformer(
-            "all-MiniLM-L6-v2"
-        )
+        self.embedding_model = get_embedding_model()
 
         print("SignalMesh semantic AI model loaded!")
 
@@ -763,3 +761,5 @@ class SignalMeshDetector:
 
             "incident_intelligence_reports": incident_reports
         }
+
+

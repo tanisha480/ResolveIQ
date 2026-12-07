@@ -2,7 +2,8 @@
 from pathlib import Path
 
 import chromadb
-from sentence_transformers import SentenceTransformer
+
+from app.services.embedding_model import get_embedding_model
 
 
 # Project paths
@@ -12,14 +13,20 @@ VECTOR_STORE_DIR = BACKEND_DIR / "vector_store"
 
 
 class RAGKnowledgeEngine:
+    """
+    ResolveIQ RAG Knowledge Engine.
+
+    Uses a shared Sentence Transformer model for document
+    embeddings and semantic knowledge retrieval.
+    """
 
     def __init__(self):
         print("Loading RAG Knowledge Engine...")
 
-        self.embedding_model = SentenceTransformer(
-            "all-MiniLM-L6-v2"
-        )
+        # Reuse the shared embedding model.
+        self.embedding_model = get_embedding_model()
 
+        # Initialize persistent ChromaDB storage.
         self.client = chromadb.PersistentClient(
             path=str(VECTOR_STORE_DIR)
         )
